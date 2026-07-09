@@ -49,62 +49,17 @@ function createTile(platform) {
   return createMonogram(platform);
 }
 
-const FALLBACK_MS = 800;
-const pending = new Set();
-
-// Lanza el esquema nativo (p. ej. netflix://) SIN navegar la ventana del menu:
-// un iframe oculto lo intenta. Si hay app registrada, el SO la abre; si no,
-// no ocurre nada visible y la parrilla sigue intacta (nunca te deja atascado).
-function tryNativeApp(uri) {
-  const frame = document.createElement('iframe');
-  frame.style.display = 'none';
-  frame.setAttribute('aria-hidden', 'true');
-  frame.src = uri;
-  document.body.appendChild(frame);
-  setTimeout(() => frame.remove(), 1500);
-}
-
-// Abre la plataforma en la MISMA ventana (preferencia del usuario: sin ventana
-// extra). Como PWA instalada, al salir del scope el navegador muestra una barra
-// con "atras"; en un navegador normal, el boton Atras vuelve al menu.
+// Abre la plataforma (version web) en la MISMA ventana. A proposito NO se lanza
+// la app nativa: una app nativa (p. ej. la de Netflix del Store) se abre como un
+// programa aparte y no tiene forma de "volver" a StreamTeks. Abriendo la web en
+// la misma ventana, el boton Atras del navegador siempre regresa al menu (y como
+// PWA instalada, al salir del scope aparece una barra con "atras").
 function openWeb(url) {
   window.location.href = url;
 }
 
-function openPlatform(platform, opts = {}) {
-  if (opts.webOnly) {
-    openWeb(platform.web_url);
-    return;
-  }
-
-  if (pending.has(platform.id)) return; // evita doble apertura por clics repetidos
-  pending.add(platform.id);
-
-  let cancelled = false;
-  let fallbackTimer = null;
-  const cancel = () => { cancelled = true; cleanup(); };
-  function cleanup() {
-    if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = null; }
-    document.removeEventListener('visibilitychange', onHidden);
-    window.removeEventListener('blur', cancel);
-    pending.delete(platform.id);
-  }
-  function onHidden() {
-    if (document.visibilityState === 'hidden') cancel();
-  }
-
-  document.addEventListener('visibilitychange', onHidden);
-  window.addEventListener('blur', cancel);
-
-  // Intento de app nativa sin navegar la ventana (iframe oculto).
-  tryNativeApp(platform.app_uri);
-
-  fallbackTimer = setTimeout(() => {
-    cleanup();
-    if (!cancelled && document.visibilityState === 'visible') {
-      openWeb(platform.web_url);
-    }
-  }, FALLBACK_MS);
+function openPlatform(platform) {
+  openWeb(platform.web_url);
 }
 
 // Vuelve al menu: oculta el aviso, sube arriba y re-pinta la parrilla desde la
@@ -128,8 +83,8 @@ function renderGrid(platforms) {
   const grid = els.grid();
   grid.textContent = '';
   platforms.forEach((platform) => {
-    if (!platform.web_url || !platform.app_uri) {
-      console.warn(`Plataforma omitida (falta web_url/app_uri): ${platform.id}`);
+    if (!platform.web_url) {
+      console.warn(`Plataforma omitida (falta web_url): ${platform.id}`);
       return;
     }
     const btn = document.createElement('button');
