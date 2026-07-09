@@ -28,6 +28,16 @@ $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 $rootFull = [System.IO.Path]::GetFullPath($root)
 
+# --- Instancia unica: evita que varios dobles clic apilen servidores/ventanas ---
+$createdNew = $false
+$mutex = New-Object System.Threading.Mutex($true, 'Local\SuperStreamingLauncher', [ref]$createdNew)
+if (-not $createdNew) {
+  Write-Host ""
+  Write-Host "  SuperStreaming ya esta abierto (solo se permite una instancia)." -ForegroundColor Yellow
+  Start-Sleep -Seconds 2
+  exit 0
+}
+
 # --- Mapa extension -> Content-Type (critico para SW y manifest) ---
 $mime = @{
   '.html'        = 'text/html; charset=utf-8'
@@ -152,5 +162,7 @@ try {
 } finally {
   try { $listener.Stop() } catch {}
   try { $listener.Close() } catch {}
+  try { $mutex.ReleaseMutex() } catch {}
+  try { $mutex.Dispose() } catch {}
   Write-Host "  Servidor detenido." -ForegroundColor DarkGray
 }
