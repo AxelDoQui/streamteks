@@ -21,12 +21,46 @@
   </div>
   <header class="app-header">
     <button id="home-btn" class="home-btn" type="button" title="Volver al menú" aria-label="Volver al menú">⌂ Inicio</button>
-    <h1 class="app-title"><span class="stream">Stream</span><span class="teks">Teks</span></h1>
+    <div class="header-center">
+      <h1 class="app-title"><span class="stream">Stream</span><span class="teks">Teks</span></h1>
+      <p class="header-sub"><span id="greeting">Hola</span> · <span id="clock">--:--</span></p>
+    </div>
+    <button id="edit-btn" class="edit-btn" type="button" title="Editar plataformas" aria-label="Editar plataformas">✎ Editar</button>
   </header>
+
+  <div class="toolbar">
+    <input id="search-input" class="search-input" type="search" placeholder="Buscar…  ( / )" aria-label="Buscar plataforma" />
+    <select id="sort-select" class="sort-select" aria-label="Ordenar plataformas">
+      <option value="favoritos">Favoritos primero</option>
+      <option value="masusados">Más usados</option>
+      <option value="orden">Orden definido</option>
+    </select>
+  </div>
+
   <main>
     <p id="app-error" class="app-error" role="alert" hidden></p>
     <section id="app-grid" class="app-grid" aria-label="Plataformas"></section>
   </main>
+
+  <div id="editor" class="editor-overlay" hidden>
+    <div class="editor-panel" role="dialog" aria-modal="true" aria-label="Editar plataformas">
+      <div class="editor-head">
+        <h2 class="editor-title">Editar plataformas</h2>
+        <button id="editor-close" class="editor-x" type="button" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="editor-legend"><span>Nombre</span><span>URL web</span><span>Color</span><span></span></div>
+      <div id="editor-rows" class="editor-rows"></div>
+      <div class="editor-actions">
+        <button id="editor-add" type="button">➕ Añadir</button>
+        <button id="editor-reset" type="button">↺ Restablecer</button>
+        <button id="editor-export" type="button">⬇ Exportar</button>
+        <label class="editor-import-label">⬆ Importar
+          <input id="editor-import" type="file" accept="application/json" hidden />
+        </label>
+        <button id="editor-save" class="editor-save" type="button">Guardar</button>
+      </div>
+    </div>
+  </div>
   <script src="app.js"></script>
 </body>
 </html>

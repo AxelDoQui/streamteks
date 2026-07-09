@@ -1,10 +1,32 @@
 'use strict';
 
+/* ============ Estado local (localStorage, namespace streamteks.*) ============ */
+const store = {
+  get(key, fallback) {
+    try {
+      const v = localStorage.getItem('streamteks.' + key);
+      return v == null ? fallback : JSON.parse(v);
+    } catch (e) { return fallback; }
+  },
+  set(key, val) { try { localStorage.setItem('streamteks.' + key, JSON.stringify(val)); } catch (e) {} },
+  remove(key) { try { localStorage.removeItem('streamteks.' + key); } catch (e) {} },
+};
+
+let defaultPlatforms = [];   // semilla de config.json
+let searchTerm = '';
+
 const els = {
   grid: () => document.getElementById('app-grid'),
   error: () => document.getElementById('app-error'),
+  search: () => document.getElementById('search-input'),
+  sort: () => document.getElementById('sort-select'),
+  clock: () => document.getElementById('clock'),
+  greeting: () => document.getElementById('greeting'),
+  editor: () => document.getElementById('editor'),
+  editorRows: () => document.getElementById('editor-rows'),
 };
 
+/* ============ Carga / config ============ */
 async function loadConfig() {
   const res = await fetch('config.json', { cache: 'no-cache' });
   if (!res.ok) throw new Error(`HTTP ${res.status} al cargar config.json`);
@@ -18,16 +40,44 @@ function showError(message) {
 }
 
 function applySettings(settings) {
+  if (!settings) return;
   const root = document.documentElement.style;
   if (settings.primaryColor) root.setProperty('--color-primary', settings.primaryColor);
   if (settings.secondaryColor) root.setProperty('--color-secondary', settings.secondaryColor);
 }
 
+/* ============ Plataformas efectivas (config.json + tus ediciones) ============ */
+// Si has editado la lista, esa manda; si no, las de fabrica de config.json.
+function getPlatforms() {
+  const custom = store.get('platforms', null);
+  return Array.isArray(custom) ? custom : defaultPlatforms;
+}
+function savePlatforms(list) { store.set('platforms', list); }
+function resetPlatforms() { store.remove('platforms'); }
+
+/* ============ Favoritos / uso / orden ============ */
+function getFavorites() { return store.get('favorites', []); }
+function isFavorite(id) { return getFavorites().indexOf(id) !== -1; }
+function toggleFavorite(id) {
+  const f = getFavorites();
+  const i = f.indexOf(id);
+  if (i === -1) f.push(id); else f.splice(i, 1);
+  store.set('favorites', f);
+}
+function bumpUsage(id) {
+  const u = store.get('usage', {});
+  u[id] = (u[id] || 0) + 1;
+  store.set('usage', u);
+}
+function getSort() { return store.get('sort', 'favoritos'); }
+function setSort(s) { store.set('sort', s); }
+
+/* ============ Monograma / tile ============ */
 function monogramLetter(name) {
   return (name || '?').trim().charAt(0).toUpperCase();
 }
 
-// config.json is the trusted local data source; values are injected as-is
+// config.json / tus datos locales son fuente de confianza; se inyectan tal cual.
 function createMonogram(platform) {
   const span = document.createElement('span');
   span.className = 'platform-tile platform-monogram';
@@ -49,67 +99,241 @@ function createTile(platform) {
   return createMonogram(platform);
 }
 
-// Abre la plataforma (version web) en la MISMA ventana. A proposito NO se lanza
-// la app nativa: una app nativa (p. ej. la de Netflix del Store) se abre como un
-// programa aparte y no tiene forma de "volver" a StreamTeks. Abriendo la web en
-// la misma ventana, el boton Atras del navegador siempre regresa al menu (y como
-// PWA instalada, al salir del scope aparece una barra con "atras").
+/* ============ Abrir plataforma (web, misma ventana) ============ */
 function openWeb(url) {
   window.location.href = url;
 }
-
 function openPlatform(platform) {
+  bumpUsage(platform.id);
   openWeb(platform.web_url);
 }
 
-// Vuelve al menu: oculta el aviso, sube arriba y re-pinta la parrilla desde la
-// config ya cargada (o recarga si aun no habia config).
+/* ============ Filtro + orden ============ */
+function visiblePlatforms() {
+  let list = getPlatforms().filter((p) => p && p.web_url);
+  const term = searchTerm.trim().toLowerCase();
+  if (term) list = list.filter((p) => (p.name || '').toLowerCase().indexOf(term) !== -1);
+
+  const sort = getSort();
+  if (sort === 'masusados') {
+    const u = store.get('usage', {});
+    list = list.slice().sort((a, b) => (u[b.id] || 0) - (u[a.id] || 0));
+  } else if (sort === 'favoritos') {
+    const fav = getFavorites();
+    list = list.slice().sort((a, b) =>
+      (fav.indexOf(b.id) !== -1 ? 1 : 0) - (fav.indexOf(a.id) !== -1 ? 1 : 0));
+  }
+  return list;
+}
+
+/* ============ Render de la parrilla ============ */
+function renderGrid() {
+  const grid = els.grid();
+  grid.textContent = '';
+  const list = visiblePlatforms();
+
+  if (!list.length) {
+    const empty = document.createElement('p');
+    empty.className = 'app-empty';
+    empty.textContent = searchTerm
+      ? 'Sin resultados.'
+      : 'No hay plataformas. Pulsa "Editar" para añadir.';
+    grid.appendChild(empty);
+    return;
+  }
+
+  list.forEach((platform) => {
+    const card = document.createElement('div');
+    card.className = 'platform-card';
+
+    const star = document.createElement('button');
+    star.type = 'button';
+    star.className = 'fav-btn' + (isFavorite(platform.id) ? ' is-fav' : '');
+    star.textContent = isFavorite(platform.id) ? '★' : '☆';
+    star.title = 'Favorito';
+    star.setAttribute('aria-label', 'Favorito: ' + platform.name);
+    star.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleFavorite(platform.id);
+      renderGrid();
+    });
+
+    const btn = document.createElement('button');
+    btn.className = 'platform-btn';
+    btn.dataset.id = platform.id;
+    btn.type = 'button';
+    const label = document.createElement('span');
+    label.className = 'platform-name';
+    label.textContent = platform.name;
+    btn.appendChild(createTile(platform));
+    btn.appendChild(label);
+    btn.addEventListener('click', () => openPlatform(platform));
+
+    card.appendChild(star);
+    card.appendChild(btn);
+    grid.appendChild(card);
+  });
+}
+
+/* ============ Volver al menu ============ */
 function goHome() {
   window.scrollTo(0, 0);
-  const cfg = window.__superstreaming && window.__superstreaming.config;
-  if (cfg && cfg.platforms) {
-    renderGrid(cfg.platforms);
+  if (defaultPlatforms.length || store.get('platforms', null)) {
+    renderGrid();
   } else {
     window.location.href = '.';
   }
 }
 
-// Exponer para verificación/degradación manual.
-window.__superstreaming = window.__superstreaming || {};
-window.__superstreaming.openPlatform = openPlatform;
-window.__superstreaming.goHome = goHome;
-
-function renderGrid(platforms) {
-  const grid = els.grid();
-  grid.textContent = '';
-  platforms.forEach((platform) => {
-    if (!platform.web_url) {
-      console.warn(`Plataforma omitida (falta web_url): ${platform.id}`);
-      return;
-    }
-    const btn = document.createElement('button');
-    btn.className = 'platform-btn';
-    btn.dataset.id = platform.id;
-    btn.type = 'button';
-
-    const label = document.createElement('span');
-    label.className = 'platform-name';
-    label.textContent = platform.name;
-
-    btn.appendChild(createTile(platform));
-    btn.appendChild(label);
-    btn.addEventListener('click', () => openPlatform(platform));
-    grid.appendChild(btn);
-  });
+/* ============ Reloj + saludo ============ */
+function pad2(n) { return String(n).padStart(2, '0'); }
+function updateClock() {
+  const now = new Date();
+  const c = els.clock();
+  if (c) c.textContent = pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+  const g = els.greeting();
+  if (g) {
+    const h = now.getHours();
+    g.textContent = h < 6 ? 'Buenas noches'
+      : h < 13 ? 'Buenos días'
+      : h < 21 ? 'Buenas tardes'
+      : 'Buenas noches';
+  }
 }
 
+/* ============ Editor de plataformas ============ */
+function slug(s) {
+  return (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || ('p' + Date.now());
+}
+function editorInput(type, value, ph, field) {
+  const i = document.createElement('input');
+  i.type = type;
+  i.value = value;
+  if (ph) i.placeholder = ph;
+  i.className = 'editor-input';
+  i.dataset.field = field;
+  return i;
+}
+function editorRow(p) {
+  p = p || {};
+  const row = document.createElement('div');
+  row.className = 'editor-row';
+  row.appendChild(editorInput('text', p.name || '', 'Nombre', 'name'));
+  row.appendChild(editorInput('url', p.web_url || '', 'https://…', 'url'));
+  row.appendChild(editorInput('color', p.color || '#007BFF', '', 'color'));
+  const del = document.createElement('button');
+  del.type = 'button';
+  del.className = 'editor-del';
+  del.textContent = '🗑';
+  del.title = 'Quitar';
+  del.addEventListener('click', () => row.remove());
+  row.appendChild(del);
+  return row;
+}
+function buildEditorRows(list) {
+  const cont = els.editorRows();
+  if (!cont) return;
+  cont.textContent = '';
+  list.forEach((p) => cont.appendChild(editorRow(p)));
+}
+function collectEditor() {
+  const cont = els.editorRows();
+  const list = [];
+  cont.querySelectorAll('.editor-row').forEach((row) => {
+    const name = row.querySelector('[data-field="name"]').value.trim();
+    const url = row.querySelector('[data-field="url"]').value.trim();
+    const color = row.querySelector('[data-field="color"]').value;
+    if (!name || !url) return; // omite filas incompletas
+    list.push({ id: slug(name), name, web_url: url, color });
+  });
+  return list;
+}
+function openEditor() {
+  const ed = els.editor();
+  if (!ed) return;
+  buildEditorRows(getPlatforms());
+  ed.hidden = false;
+}
+function closeEditor() { const ed = els.editor(); if (ed) ed.hidden = true; }
+function saveEditor() { savePlatforms(collectEditor()); closeEditor(); renderGrid(); }
+function addEditorRow() { const c = els.editorRows(); if (c) c.appendChild(editorRow({ color: '#007BFF' })); }
+function resetEditor() { resetPlatforms(); buildEditorRows(getPlatforms()); renderGrid(); }
+
+function exportConfig() {
+  const data = JSON.stringify({ platforms: getPlatforms() }, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'streamteks-config.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function importConfig(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      const list = Array.isArray(parsed) ? parsed : parsed.platforms;
+      if (Array.isArray(list)) { savePlatforms(list); buildEditorRows(getPlatforms()); renderGrid(); }
+      else throw new Error('formato');
+    } catch (e) { window.alert('Archivo no válido.'); }
+  };
+  reader.readAsText(file);
+}
+
+/* ============ Cableado de controles ============ */
+function bind(id, ev, fn) { const el = document.getElementById(id); if (el) el.addEventListener(ev, fn); }
+function wireControls() {
+  const s = els.search();
+  if (s) s.addEventListener('input', () => { searchTerm = s.value; renderGrid(); });
+
+  const sortSel = els.sort();
+  if (sortSel) {
+    sortSel.value = getSort();
+    sortSel.addEventListener('change', () => { setSort(sortSel.value); renderGrid(); });
+  }
+
+  window.addEventListener('keydown', (e) => {
+    const tag = (document.activeElement && document.activeElement.tagName) || '';
+    const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    if (e.key === '/' && !typing && s) { e.preventDefault(); s.focus(); }
+    else if (e.key === 'Escape' && s && document.activeElement === s) {
+      s.value = ''; searchTerm = ''; renderGrid(); s.blur();
+    }
+  });
+
+  bind('home-btn', 'click', goHome);
+  bind('edit-btn', 'click', openEditor);
+  bind('editor-close', 'click', closeEditor);
+  bind('editor-save', 'click', saveEditor);
+  bind('editor-add', 'click', addEditorRow);
+  bind('editor-reset', 'click', resetEditor);
+  bind('editor-export', 'click', exportConfig);
+  const imp = document.getElementById('editor-import');
+  if (imp) imp.addEventListener('change', () => { if (imp.files && imp.files[0]) importConfig(imp.files[0]); });
+  const overlay = els.editor();
+  if (overlay) overlay.addEventListener('click', (e) => { if (e.target === overlay) closeEditor(); });
+}
+
+/* ============ Arranque ============ */
 async function main() {
   try {
     const config = await loadConfig();
+    defaultPlatforms = Array.isArray(config.platforms) ? config.platforms : [];
     window.__superstreaming = window.__superstreaming || {};
     window.__superstreaming.config = config; // hook de verificación (no sobrescribir)
     applySettings(config.settings);
-    renderGrid(config.platforms);
+
+    // Jump list: ?open=<id> abre esa plataforma directamente (acceso directo del icono).
+    const openId = new URLSearchParams(window.location.search).get('open');
+    if (openId) {
+      const p = getPlatforms().find((x) => x.id === openId);
+      if (p) { openPlatform(p); return; }
+    }
+
+    renderGrid();
   } catch (err) {
     console.error(err);
     showError('No se pudo cargar la configuración. Revisa config.json.');
@@ -148,9 +372,17 @@ function initSplash() {
   }, { once: true });
 }
 
-const homeBtn = document.getElementById('home-btn');
-if (homeBtn) homeBtn.addEventListener('click', goHome);
+// Exponer para verificación / uso manual.
+window.__superstreaming = window.__superstreaming || {};
+Object.assign(window.__superstreaming, {
+  openPlatform, goHome, renderGrid,
+  _test: { getPlatforms, visiblePlatforms, toggleFavorite, setSort, savePlatforms, resetPlatforms,
+    setSearch(t) { searchTerm = t; } },
+});
 
+wireControls();
+updateClock();
+setInterval(updateClock, 30000);
 initSplash();
 main();
 

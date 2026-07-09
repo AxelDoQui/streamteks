@@ -34,8 +34,56 @@
       "name": "Max",
       "color": "#002BE7",
       "icon": null,
-      "web_url": "https://www.max.com",
-      "app_uri": "hbomax://"
+      "web_url": "https://www.max.com"
+    },
+    {
+      "id": "youtube",
+      "name": "YouTube",
+      "color": "#FF0000",
+      "icon": null,
+      "web_url": "https://www.youtube.com"
+    },
+    {
+      "id": "twitch",
+      "name": "Twitch",
+      "color": "#9146FF",
+      "icon": null,
+      "web_url": "https://www.twitch.tv"
+    },
+    {
+      "id": "spotify",
+      "name": "Spotify",
+      "color": "#1DB954",
+      "icon": null,
+      "web_url": "https://open.spotify.com"
+    },
+    {
+      "id": "crunchyroll",
+      "name": "Crunchyroll",
+      "color": "#F47521",
+      "icon": null,
+      "web_url": "https://www.crunchyroll.com"
+    },
+    {
+      "id": "appletv",
+      "name": "Apple TV+",
+      "color": "#000000",
+      "icon": null,
+      "web_url": "https://tv.apple.com"
+    },
+    {
+      "id": "movistar",
+      "name": "Movistar Plus+",
+      "color": "#0050FF",
+      "icon": null,
+      "web_url": "https://ver.movistarplus.es"
+    },
+    {
+      "id": "filmin",
+      "name": "Filmin",
+      "color": "#00B5B0",
+      "icon": null,
+      "web_url": "https://www.filmin.es"
     }
   ]
 }

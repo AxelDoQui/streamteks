@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'superstreaming-v5';
+const CACHE = 'superstreaming-v6';
 const APP_SHELL = [
   '.',
   'index.html',
