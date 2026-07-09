@@ -66,8 +66,10 @@ function openPlatform(platform, opts = {}) {
   pending.add(platform.id);
 
   let cancelled = false;
+  let fallbackTimer = null;
   const cancel = () => { cancelled = true; cleanup(); };
   function cleanup() {
+    if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = null; }
     document.removeEventListener('visibilitychange', onHidden);
     window.removeEventListener('blur', cancel);
     pending.delete(platform.id);
@@ -82,7 +84,7 @@ function openPlatform(platform, opts = {}) {
   // Intento de abrir la app nativa.
   window.location.href = platform.app_uri;
 
-  setTimeout(() => {
+  fallbackTimer = setTimeout(() => {
     cleanup();
     if (!cancelled && document.visibilityState === 'visible') {
       openWeb(platform.web_url);
