@@ -27,6 +27,7 @@ function monogramLetter(name) {
   return (name || '?').trim().charAt(0).toUpperCase();
 }
 
+// config.json is the trusted local data source; values are injected as-is
 function createMonogram(platform) {
   const span = document.createElement('span');
   span.className = 'platform-tile platform-monogram';
@@ -52,8 +53,12 @@ const FALLBACK_MS = 800;
 const pending = new Set();
 
 function openWeb(url) {
-  const win = window.open(url, '_blank', 'noopener');
-  if (!win) window.location.href = url; // popup bloqueado → navegar
+  const win = window.open(url, '_blank');
+  if (win) {
+    win.opener = null;        // keep reverse-tabnabbing protection
+  } else {
+    window.location.href = url; // only a truly-blocked popup falls through
+  }
 }
 
 function openPlatform(platform, opts = {}) {
