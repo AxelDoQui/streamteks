@@ -3,7 +3,6 @@
 const els = {
   grid: () => document.getElementById('app-grid'),
   error: () => document.getElementById('app-error'),
-  toast: () => document.getElementById('app-toast'),
 };
 
 async function loadConfig() {
@@ -65,39 +64,16 @@ function tryNativeApp(uri) {
   setTimeout(() => frame.remove(), 1500);
 }
 
-// Abre la web en otra ventana/pestaña. Devuelve true si lo logro; NUNCA navega
-// la ventana del menu (asi nunca se pierde la parrilla). Si el navegador
-// bloquea la ventana emergente, el llamador muestra un enlace no destructivo.
+// Abre la plataforma en la MISMA ventana (preferencia del usuario: sin ventana
+// extra). Como PWA instalada, al salir del scope el navegador muestra una barra
+// con "atras"; en un navegador normal, el boton Atras vuelve al menu.
 function openWeb(url) {
-  const win = window.open(url, '_blank');
-  if (win) {
-    win.opener = null; // proteccion anti reverse-tabnabbing
-    return true;
-  }
-  return false;
-}
-
-// Aviso no destructivo cuando la ventana emergente se bloqueo: un enlace que el
-// usuario pulsa (gesto de usuario => el navegador no lo bloquea).
-function showFallbackLink(platform) {
-  const toast = els.toast();
-  if (!toast) { window.open(platform.web_url, '_blank'); return; }
-  toast.textContent = '';
-  const span = document.createElement('span');
-  span.textContent = `¿No se abrió ${platform.name}? `;
-  const link = document.createElement('a');
-  link.href = platform.web_url;
-  link.target = '_blank';
-  link.rel = 'noopener';
-  link.textContent = `Abrir ${platform.name}`;
-  toast.appendChild(span);
-  toast.appendChild(link);
-  toast.hidden = false;
+  window.location.href = url;
 }
 
 function openPlatform(platform, opts = {}) {
   if (opts.webOnly) {
-    if (!openWeb(platform.web_url)) showFallbackLink(platform);
+    openWeb(platform.web_url);
     return;
   }
 
@@ -126,7 +102,7 @@ function openPlatform(platform, opts = {}) {
   fallbackTimer = setTimeout(() => {
     cleanup();
     if (!cancelled && document.visibilityState === 'visible') {
-      if (!openWeb(platform.web_url)) showFallbackLink(platform);
+      openWeb(platform.web_url);
     }
   }, FALLBACK_MS);
 }
@@ -134,8 +110,6 @@ function openPlatform(platform, opts = {}) {
 // Vuelve al menu: oculta el aviso, sube arriba y re-pinta la parrilla desde la
 // config ya cargada (o recarga si aun no habia config).
 function goHome() {
-  const toast = els.toast();
-  if (toast) toast.hidden = true;
   window.scrollTo(0, 0);
   const cfg = window.__superstreaming && window.__superstreaming.config;
   if (cfg && cfg.platforms) {

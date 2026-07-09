@@ -110,17 +110,6 @@ body.splashing { overflow: hidden; }
 .home-btn:hover { border-color: var(--color-secondary); }
 .home-btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 
-.app-toast {
-  margin: 1rem auto 0;
-  max-width: 900px;
-  padding: 0.75rem 1rem;
-  background: var(--color-surface);
-  border: 1px solid var(--color-secondary);
-  border-radius: 8px;
-  color: var(--color-text);
-}
-.app-toast a { color: var(--color-primary); font-weight: 600; margin-left: 0.25rem; }
-
 .app-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
