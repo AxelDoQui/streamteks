@@ -1,0 +1,41 @@
+{
+  "settings": {
+    "theme": "dark",
+    "primaryColor": "#FF7F50",
+    "secondaryColor": "#007BFF"
+  },
+  "platforms": [
+    {
+      "id": "netflix",
+      "name": "Netflix",
+      "color": "#E50914",
+      "icon": null,
+      "web_url": "https://www.netflix.com/browse",
+      "app_uri": "netflix://"
+    },
+    {
+      "id": "prime",
+      "name": "Prime Video",
+      "color": "#00A8E1",
+      "icon": null,
+      "web_url": "https://www.primevideo.com",
+      "app_uri": "primevideo://"
+    },
+    {
+      "id": "disney",
+      "name": "Disney+",
+      "color": "#113CCF",
+      "icon": null,
+      "web_url": "https://www.disneyplus.com",
+      "app_uri": "disneyplus://"
+    },
+    {
+      "id": "hbo",
+      "name": "Max",
+      "color": "#002BE7",
+      "icon": null,
+      "web_url": "https://www.max.com",
+      "app_uri": "hbomax://"
+    }
+  ]
+}
