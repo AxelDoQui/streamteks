@@ -187,9 +187,42 @@ async function main() {
   }
 }
 
+// Splash de inicio: se muestra solo la primera vez por sesion; saltable con
+// clic o tecla. La parrilla se pinta detras mientras tanto.
+function initSplash() {
+  const splash = document.getElementById('splash-screen');
+  if (!splash) return;
+  if (document.documentElement.classList.contains('no-splash')) {
+    splash.remove(); // ya se mostro en esta sesion
+    return;
+  }
+  try { sessionStorage.setItem('ss-splash-shown', '1'); } catch (e) {}
+  document.body.classList.add('splashing');
+
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const delay = reduce ? 800 : 3200;
+
+  let done = false;
+  function dismiss() {
+    if (done) return;
+    done = true;
+    splash.style.opacity = '0';
+    setTimeout(() => {
+      splash.remove();
+      document.body.classList.remove('splashing');
+    }, 400);
+  }
+  const timer = setTimeout(dismiss, delay);
+  splash.addEventListener('click', () => { clearTimeout(timer); dismiss(); });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { clearTimeout(timer); dismiss(); }
+  }, { once: true });
+}
+
 const homeBtn = document.getElementById('home-btn');
 if (homeBtn) homeBtn.addEventListener('click', goHome);
 
+initSplash();
 main();
 
 if ('serviceWorker' in navigator) {

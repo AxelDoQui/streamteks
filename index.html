@@ -4,14 +4,24 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0d1117" />
-  <title>SuperStreaming</title>
+  <title>StreamTeks</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="stylesheet" href="styles.css" />
+  <script>
+    // Evita el parpadeo del splash si ya se mostró en esta sesión (corre antes de pintar).
+    try { if (sessionStorage.getItem('ss-splash-shown')) document.documentElement.classList.add('no-splash'); } catch (e) {}
+  </script>
 </head>
 <body>
+  <div id="splash-screen">
+    <div class="brand-container">
+      <div class="play-icon"></div>
+      <div class="logo-text"><span class="stream">Stream</span><span class="teks">Teks</span></div>
+    </div>
+  </div>
   <header class="app-header">
     <button id="home-btn" class="home-btn" type="button" title="Volver al menú" aria-label="Volver al menú">⌂ Inicio</button>
-    <h1 class="app-title">SuperStreaming</h1>
+    <h1 class="app-title"><span class="stream">Stream</span><span class="teks">Teks</span></h1>
   </header>
   <main>
     <p id="app-error" class="app-error" role="alert" hidden></p>

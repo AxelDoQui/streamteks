@@ -26,6 +26,69 @@ body {
 
 .app-header { position: relative; padding: 1.5rem; text-align: center; }
 .app-title { margin: 0; font-size: 1.5rem; letter-spacing: 0.02em; color: var(--color-primary); }
+.app-title .stream { color: var(--color-secondary); }
+.app-title .teks { color: var(--color-primary); }
+
+/* --- Splash de inicio (capa que se desvanece y deja ver la app) --- */
+body.splashing { overflow: hidden; }
+
+#splash-screen {
+  position: fixed;
+  inset: 0;
+  background-color: #121212;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  transition: opacity 0.4s ease-out;
+}
+.no-splash #splash-screen { display: none !important; }
+
+.brand-container {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  animation: cinematicZoom 3.5s forwards;
+}
+
+.play-icon {
+  width: 0;
+  height: 0;
+  border-top: 18px solid transparent;
+  border-bottom: 18px solid transparent;
+  border-left: 30px solid var(--color-secondary);
+  border-radius: 4px;
+  animation: colorPulse 2s infinite alternate, glowPulse 2s infinite alternate;
+}
+
+.logo-text {
+  font-size: 3.2rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  margin: 0;
+}
+.logo-text .stream { color: var(--color-secondary); }
+.logo-text .teks { color: var(--color-primary); }
+
+@keyframes cinematicZoom {
+  0%   { transform: scale(0.7); opacity: 0; }
+  15%  { transform: scale(1); opacity: 1; }
+  75%  { transform: scale(1.15); opacity: 1; filter: blur(0); }
+  100% { transform: scale(3); opacity: 0; filter: blur(10px); }
+}
+@keyframes colorPulse {
+  0%   { border-left-color: var(--color-secondary); }
+  100% { border-left-color: var(--color-primary); }
+}
+@keyframes glowPulse {
+  0%   { filter: drop-shadow(0 0 8px rgba(0, 123, 255, 0.6)); }
+  100% { filter: drop-shadow(0 0 15px rgba(255, 127, 80, 0.8)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-container, .play-icon { animation: none; }
+}
 
 .home-btn {
   position: absolute;
