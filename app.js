@@ -48,6 +48,47 @@ function createTile(platform) {
   return createMonogram(platform);
 }
 
+const FALLBACK_MS = 800;
+
+function openWeb(url) {
+  const win = window.open(url, '_blank', 'noopener');
+  if (!win) window.location.href = url; // popup bloqueado → navegar
+}
+
+function openPlatform(platform, opts = {}) {
+  if (opts.webOnly) {
+    openWeb(platform.web_url);
+    return;
+  }
+
+  let fellBack = false;
+  const cancel = () => { fellBack = true; cleanup(); };
+  function cleanup() {
+    document.removeEventListener('visibilitychange', onHidden);
+    window.removeEventListener('blur', cancel);
+  }
+  function onHidden() {
+    if (document.visibilityState === 'hidden') cancel();
+  }
+
+  document.addEventListener('visibilitychange', onHidden);
+  window.addEventListener('blur', cancel);
+
+  // Intento de abrir la app nativa.
+  window.location.href = platform.app_uri;
+
+  setTimeout(() => {
+    cleanup();
+    if (!fellBack && document.visibilityState === 'visible') {
+      openWeb(platform.web_url);
+    }
+  }, FALLBACK_MS);
+}
+
+// Exponer para verificación/degradación manual.
+window.__superstreaming = window.__superstreaming || {};
+window.__superstreaming.openPlatform = openPlatform;
+
 function renderGrid(platforms) {
   const grid = els.grid();
   grid.textContent = '';
@@ -67,6 +108,7 @@ function renderGrid(platforms) {
 
     btn.appendChild(createTile(platform));
     btn.appendChild(label);
+    btn.addEventListener('click', () => openPlatform(platform));
     grid.appendChild(btn);
   });
 }
