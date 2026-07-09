@@ -3,6 +3,7 @@
 const els = {
   grid: () => document.getElementById('app-grid'),
   error: () => document.getElementById('app-error'),
+  toast: () => document.getElementById('app-toast'),
 };
 
 async function loadConfig() {
@@ -52,18 +53,51 @@ function createTile(platform) {
 const FALLBACK_MS = 800;
 const pending = new Set();
 
+// Lanza el esquema nativo (p. ej. netflix://) SIN navegar la ventana del menu:
+// un iframe oculto lo intenta. Si hay app registrada, el SO la abre; si no,
+// no ocurre nada visible y la parrilla sigue intacta (nunca te deja atascado).
+function tryNativeApp(uri) {
+  const frame = document.createElement('iframe');
+  frame.style.display = 'none';
+  frame.setAttribute('aria-hidden', 'true');
+  frame.src = uri;
+  document.body.appendChild(frame);
+  setTimeout(() => frame.remove(), 1500);
+}
+
+// Abre la web en otra ventana/pestaña. Devuelve true si lo logro; NUNCA navega
+// la ventana del menu (asi nunca se pierde la parrilla). Si el navegador
+// bloquea la ventana emergente, el llamador muestra un enlace no destructivo.
 function openWeb(url) {
   const win = window.open(url, '_blank');
   if (win) {
-    win.opener = null;        // keep reverse-tabnabbing protection
-  } else {
-    window.location.href = url; // only a truly-blocked popup falls through
+    win.opener = null; // proteccion anti reverse-tabnabbing
+    return true;
   }
+  return false;
+}
+
+// Aviso no destructivo cuando la ventana emergente se bloqueo: un enlace que el
+// usuario pulsa (gesto de usuario => el navegador no lo bloquea).
+function showFallbackLink(platform) {
+  const toast = els.toast();
+  if (!toast) { window.open(platform.web_url, '_blank'); return; }
+  toast.textContent = '';
+  const span = document.createElement('span');
+  span.textContent = `¿No se abrió ${platform.name}? `;
+  const link = document.createElement('a');
+  link.href = platform.web_url;
+  link.target = '_blank';
+  link.rel = 'noopener';
+  link.textContent = `Abrir ${platform.name}`;
+  toast.appendChild(span);
+  toast.appendChild(link);
+  toast.hidden = false;
 }
 
 function openPlatform(platform, opts = {}) {
   if (opts.webOnly) {
-    openWeb(platform.web_url);
+    if (!openWeb(platform.web_url)) showFallbackLink(platform);
     return;
   }
 
@@ -86,20 +120,35 @@ function openPlatform(platform, opts = {}) {
   document.addEventListener('visibilitychange', onHidden);
   window.addEventListener('blur', cancel);
 
-  // Intento de abrir la app nativa.
-  window.location.href = platform.app_uri;
+  // Intento de app nativa sin navegar la ventana (iframe oculto).
+  tryNativeApp(platform.app_uri);
 
   fallbackTimer = setTimeout(() => {
     cleanup();
     if (!cancelled && document.visibilityState === 'visible') {
-      openWeb(platform.web_url);
+      if (!openWeb(platform.web_url)) showFallbackLink(platform);
     }
   }, FALLBACK_MS);
+}
+
+// Vuelve al menu: oculta el aviso, sube arriba y re-pinta la parrilla desde la
+// config ya cargada (o recarga si aun no habia config).
+function goHome() {
+  const toast = els.toast();
+  if (toast) toast.hidden = true;
+  window.scrollTo(0, 0);
+  const cfg = window.__superstreaming && window.__superstreaming.config;
+  if (cfg && cfg.platforms) {
+    renderGrid(cfg.platforms);
+  } else {
+    window.location.href = '.';
+  }
 }
 
 // Exponer para verificación/degradación manual.
 window.__superstreaming = window.__superstreaming || {};
 window.__superstreaming.openPlatform = openPlatform;
+window.__superstreaming.goHome = goHome;
 
 function renderGrid(platforms) {
   const grid = els.grid();
@@ -137,6 +186,9 @@ async function main() {
     showError('No se pudo cargar la configuración. Revisa config.json.');
   }
 }
+
+const homeBtn = document.getElementById('home-btn');
+if (homeBtn) homeBtn.addEventListener('click', goHome);
 
 main();
 

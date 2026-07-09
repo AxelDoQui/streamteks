@@ -2,7 +2,9 @@
 
 PWA estática y minimalista: un panel personal con accesos directos a plataformas
 de streaming. Al pulsar un botón intenta abrir la app nativa y, si no está
-instalada, abre la versión web.
+instalada, abre la versión web **en otra ventana** — la parrilla del menú nunca
+se pierde. El botón **⌂ Inicio** (arriba a la izquierda) te devuelve siempre al
+menú.
 
 ## Abrir como app de escritorio (Windows)
 
@@ -17,8 +19,6 @@ cerrar esa ventana, el servidor local se detiene solo.
   `file://`.
 - **Acceso directo con icono:** ejecuta **`Crear acceso directo.cmd`** una vez
   para poner un icono de SuperStreaming en el Escritorio.
-- **Instalación permanente:** con la app abierta, usa el menú de Edge/Chrome →
-  *Instalar SuperStreaming* para tener entrada en el menú Inicio.
 
 Opciones del lanzador (opcional):
 
@@ -27,6 +27,23 @@ SuperStreaming.cmd                 :: puerto 8788 y abre la ventana de app
 SuperStreaming.cmd -Port 9000      :: usa otro puerto
 SuperStreaming.cmd -ServeOnly      :: solo sirve, sin abrir navegador
 ```
+
+## Instalar como app (menú Inicio, como una del store)
+
+Para tenerla como una app instalada de verdad —icono propio, entrada en el menú
+Inicio, ventana propia y que **se abra sin arrancar nada a mano**:
+
+1. La **primera vez**, ábrela con `SuperStreaming.cmd`. Esto deja que el Service
+   Worker guarde la app en caché.
+2. Con la app abierta, en el menú de Edge/Chrome elige **Aplicaciones → Instalar
+   SuperStreaming** (o el icono de instalar en la barra de direcciones).
+3. A partir de ahí, lánzala desde el **menú Inicio** como cualquier app. Se abre
+   **desde la caché aunque no haya servidor corriendo**; solo necesitas volver a
+   usar `SuperStreaming.cmd` si editas `config.json` y quieres refrescar (ver
+   *Actualizar la app*).
+
+Al ser una PWA instalada, cuando pulsas una plataforma esta se abre en su propia
+ventana/navegador y el menú de SuperStreaming **no se secuestra**.
 
 ## Uso (servidor manual)
 
@@ -49,9 +66,9 @@ Copia todos los archivos a cualquier servidor web que sirva por HTTPS
 
 ## Actualizar la app (caché)
 
-El Service Worker sirve desde caché (`superstreaming-v1`). Tras cambiar archivos,
-sube la versión del nombre de caché en `sw.js` (p. ej. `superstreaming-v2`) para
-forzar la actualización en los clientes.
+El Service Worker sirve desde caché (actualmente `superstreaming-v2`). Tras
+cambiar archivos, sube la versión del nombre de caché en `sw.js` (p. ej.
+`superstreaming-v3`) para forzar la actualización en los clientes instalados.
 
 ## Requisito HTTPS
 
