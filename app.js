@@ -49,6 +49,7 @@ function createTile(platform) {
 }
 
 const FALLBACK_MS = 800;
+const pending = new Set();
 
 function openWeb(url) {
   const win = window.open(url, '_blank', 'noopener');
@@ -61,11 +62,15 @@ function openPlatform(platform, opts = {}) {
     return;
   }
 
-  let fellBack = false;
-  const cancel = () => { fellBack = true; cleanup(); };
+  if (pending.has(platform.id)) return; // evita doble apertura por clics repetidos
+  pending.add(platform.id);
+
+  let cancelled = false;
+  const cancel = () => { cancelled = true; cleanup(); };
   function cleanup() {
     document.removeEventListener('visibilitychange', onHidden);
     window.removeEventListener('blur', cancel);
+    pending.delete(platform.id);
   }
   function onHidden() {
     if (document.visibilityState === 'hidden') cancel();
@@ -79,7 +84,7 @@ function openPlatform(platform, opts = {}) {
 
   setTimeout(() => {
     cleanup();
-    if (!fellBack && document.visibilityState === 'visible') {
+    if (!cancelled && document.visibilityState === 'visible') {
       openWeb(platform.web_url);
     }
   }, FALLBACK_MS);
