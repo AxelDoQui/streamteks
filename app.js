@@ -18,11 +18,57 @@ function showError(message) {
 }
 
 function applySettings(settings) {
-  // Implementado en Task 2.
+  const root = document.documentElement.style;
+  if (settings.primaryColor) root.setProperty('--color-primary', settings.primaryColor);
+  if (settings.secondaryColor) root.setProperty('--color-secondary', settings.secondaryColor);
+}
+
+function monogramLetter(name) {
+  return (name || '?').trim().charAt(0).toUpperCase();
+}
+
+function createMonogram(platform) {
+  const span = document.createElement('span');
+  span.className = 'platform-tile platform-monogram';
+  span.textContent = monogramLetter(platform.name);
+  span.style.background = platform.color || getComputedStyle(document.documentElement)
+    .getPropertyValue('--color-secondary').trim();
+  return span;
+}
+
+function createTile(platform) {
+  if (platform.icon) {
+    const img = document.createElement('img');
+    img.className = 'platform-tile';
+    img.src = platform.icon;
+    img.alt = '';
+    img.addEventListener('error', () => img.replaceWith(createMonogram(platform)));
+    return img;
+  }
+  return createMonogram(platform);
 }
 
 function renderGrid(platforms) {
-  // Implementado en Task 2.
+  const grid = els.grid();
+  grid.textContent = '';
+  platforms.forEach((platform) => {
+    if (!platform.web_url || !platform.app_uri) {
+      console.warn(`Plataforma omitida (falta web_url/app_uri): ${platform.id}`);
+      return;
+    }
+    const btn = document.createElement('button');
+    btn.className = 'platform-btn';
+    btn.dataset.id = platform.id;
+    btn.type = 'button';
+
+    const label = document.createElement('span');
+    label.className = 'platform-name';
+    label.textContent = platform.name;
+
+    btn.appendChild(createTile(platform));
+    btn.appendChild(label);
+    grid.appendChild(btn);
+  });
 }
 
 async function main() {
