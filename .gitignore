@@ -6,3 +6,6 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Superpowers SDD progress ledger (scratch)
+.superpowers/
