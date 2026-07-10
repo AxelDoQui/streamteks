@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'superstreaming-v7';
+const CACHE = 'superstreaming-v8';
 const APP_SHELL = [
   '.',
   'index.html',
@@ -37,10 +37,25 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+// Stale-while-revalidate para el mismo origen: responde al instante desde
+// cache (rapido/offline) y, en paralelo, baja la version fresca y actualiza la
+// cache para la proxima carga. Asi las actualizaciones SI se propagan (a la
+// siguiente carga online), en vez de quedarse congelado como con cache-first.
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
+  if (new URL(request.url).origin !== self.location.origin) return;
   event.respondWith(
-    caches.match(request).then((cached) => cached || fetch(request))
+    caches.open(CACHE).then((cache) =>
+      cache.match(request).then((cached) => {
+        const fresh = fetch(request)
+          .then((resp) => {
+            if (resp && resp.ok) cache.put(request, resp.clone());
+            return resp;
+          })
+          .catch(() => cached);
+        return cached || fresh;
+      })
+    )
   );
 });
