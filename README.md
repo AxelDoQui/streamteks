@@ -63,6 +63,13 @@ marcar/desmarcar. Si usas la PWA instalada (perfil normal de Edge) y también
 la quieres ahí: `edge://extensions` → activar «Modo de desarrollador» →
 «Cargar desempaquetada» → carpeta `extension/`.
 
+## En Smart TV (Android TV, Samsung, LG)
+
+La app está publicada en **https://axeldoqui.github.io/streamteks/** — puedes
+abrirla directamente en el navegador de cualquier tele y guardarla como
+marcador, o instalarla como app con los envoltorios de la carpeta
+[`tv/`](tv/README.md) (se actualizan solos porque cargan la versión publicada).
+
 ## Uso (servidor manual)
 
 También es 100% estático y se puede servir con cualquier servidor:

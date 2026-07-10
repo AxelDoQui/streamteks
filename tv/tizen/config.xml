@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Envoltorio Samsung Tizen: app "hosted" que carga StreamTeks desde GitHub
+     Pages, así se actualiza sola en todas las teles. Empaquetar con Tizen
+     Studio (ver README.md de esta carpeta). -->
+<widget xmlns="http://www.w3.org/ns/widgets"
+        xmlns:tizen="http://tizen.org/ns/widgets"
+        id="http://axeldoqui.github.io/streamteks"
+        version="1.0.0" viewmodes="maximized">
+  <tizen:application id="StreamTeks.main" package="StreamTeks" required_version="2.3"/>
+  <content src="https://axeldoqui.github.io/streamteks/"/>
+  <access origin="*" subdomains="true"/>
+  <icon src="icon.png"/>
+  <name>StreamTeks</name>
+  <tizen:profile name="tv"/>
+  <feature name="http://tizen.org/feature/network.internet"/>
+  <tizen:setting pointing-device-support="enable"/>
+</widget>

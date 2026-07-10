@@ -1,0 +1,12 @@
+{
+  "id": "com.streamteks.app",
+  "version": "1.0.0",
+  "vendor": "Axel",
+  "type": "web",
+  "main": "index.html",
+  "title": "StreamTeks",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "bgColor": "#0d1117",
+  "iconColor": "#0d1117"
+}
