@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'superstreaming-v6';
+const CACHE = 'superstreaming-v7';
 const APP_SHELL = [
   '.',
   'index.html',
@@ -10,6 +10,17 @@ const APP_SHELL = [
   'manifest.webmanifest',
   'icons/icon-192.png',
   'icons/icon-512.png',
+  'icons/platforms/netflix.png',
+  'icons/platforms/prime.png',
+  'icons/platforms/disney.png',
+  'icons/platforms/hbo.png',
+  'icons/platforms/youtube.png',
+  'icons/platforms/twitch.png',
+  'icons/platforms/spotify.png',
+  'icons/platforms/crunchyroll.png',
+  'icons/platforms/appletv.png',
+  'icons/platforms/movistar.png',
+  'icons/platforms/filmin.png',
 ];
 
 self.addEventListener('install', (event) => {

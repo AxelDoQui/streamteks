@@ -9,7 +9,7 @@
       "id": "netflix",
       "name": "Netflix",
       "color": "#E50914",
-      "icon": null,
+      "icon": "icons/platforms/netflix.png",
       "web_url": "https://www.netflix.com/browse",
       "app_uri": "netflix://"
     },
@@ -17,7 +17,7 @@
       "id": "prime",
       "name": "Prime Video",
       "color": "#00A8E1",
-      "icon": null,
+      "icon": "icons/platforms/prime.png",
       "web_url": "https://www.primevideo.com",
       "app_uri": "primevideo://"
     },
@@ -25,7 +25,7 @@
       "id": "disney",
       "name": "Disney+",
       "color": "#113CCF",
-      "icon": null,
+      "icon": "icons/platforms/disney.png",
       "web_url": "https://www.disneyplus.com",
       "app_uri": "disneyplus://"
     },
@@ -33,56 +33,56 @@
       "id": "hbo",
       "name": "Max",
       "color": "#002BE7",
-      "icon": null,
+      "icon": "icons/platforms/hbo.png",
       "web_url": "https://www.max.com"
     },
     {
       "id": "youtube",
       "name": "YouTube",
       "color": "#FF0000",
-      "icon": null,
+      "icon": "icons/platforms/youtube.png",
       "web_url": "https://www.youtube.com"
     },
     {
       "id": "twitch",
       "name": "Twitch",
       "color": "#9146FF",
-      "icon": null,
+      "icon": "icons/platforms/twitch.png",
       "web_url": "https://www.twitch.tv"
     },
     {
       "id": "spotify",
       "name": "Spotify",
       "color": "#1DB954",
-      "icon": null,
+      "icon": "icons/platforms/spotify.png",
       "web_url": "https://open.spotify.com"
     },
     {
       "id": "crunchyroll",
       "name": "Crunchyroll",
       "color": "#F47521",
-      "icon": null,
+      "icon": "icons/platforms/crunchyroll.png",
       "web_url": "https://www.crunchyroll.com"
     },
     {
       "id": "appletv",
       "name": "Apple TV+",
       "color": "#000000",
-      "icon": null,
+      "icon": "icons/platforms/appletv.png",
       "web_url": "https://tv.apple.com"
     },
     {
       "id": "movistar",
       "name": "Movistar Plus+",
       "color": "#0050FF",
-      "icon": null,
+      "icon": "icons/platforms/movistar.png",
       "web_url": "https://ver.movistarplus.es"
     },
     {
       "id": "filmin",
       "name": "Filmin",
       "color": "#00B5B0",
-      "icon": null,
+      "icon": "icons/platforms/filmin.png",
       "web_url": "https://www.filmin.es"
     }
   ]
