@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "StreamTeks Sidebar",
-  "version": "1.0",
+  "version": "1.1",
   "description": "Barra lateral en las plataformas: volver al menú y saltar entre favoritos.",
   "permissions": ["storage"],
   "content_scripts": [

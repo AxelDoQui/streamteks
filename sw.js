@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'superstreaming-v9';
+const CACHE = 'superstreaming-v10';
 const APP_SHELL = [
   '.',
   'index.html',
@@ -45,9 +45,12 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
   if (new URL(request.url).origin !== self.location.origin) return;
+  // ignoreSearch en navegaciones: "/?open=netflix" (jump list / barra lateral)
+  // debe casar con la "/" precacheada para funcionar tambien sin conexion.
+  const matchOpts = request.mode === 'navigate' ? { ignoreSearch: true } : undefined;
   event.respondWith(
     caches.open(CACHE).then((cache) =>
-      cache.match(request).then((cached) => {
+      cache.match(request, matchOpts).then((cached) => {
         const fresh = fetch(request)
           .then((resp) => {
             if (resp && resp.ok) cache.put(request, resp.clone());

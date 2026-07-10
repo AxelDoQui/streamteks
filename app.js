@@ -270,6 +270,14 @@ function collectEditor() {
     // El id original se conserva para no romper favoritos ni contador de uso.
     const p = { id: row.dataset.id || slug(name), name, web_url: url, color };
     if (row.dataset.icon) p.icon = row.dataset.icon;
+    else {
+      // Plataforma nueva: icono automático a partir del dominio (si no hay
+      // red o no existe, la parrilla ya cae sola al monograma).
+      try {
+        p.icon = 'https://www.google.com/s2/favicons?domain='
+          + new URL(url).hostname + '&sz=128';
+      } catch (e) {}
+    }
     if (row.dataset.appUri) p.app_uri = row.dataset.appUri;
     list.push(p);
   });
@@ -280,8 +288,15 @@ function openEditor() {
   if (!ed) return;
   buildEditorRows(getPlatforms());
   ed.hidden = false;
+  const first = ed.querySelector('.editor-input');
+  if (first) first.focus();
 }
-function closeEditor() { const ed = els.editor(); if (ed) ed.hidden = true; }
+function closeEditor() {
+  const ed = els.editor();
+  if (ed) ed.hidden = true;
+  const btn = document.getElementById('edit-btn');
+  if (btn) btn.focus(); // devuelve el foco a quien abrió el diálogo
+}
 function saveEditor() { savePlatforms(collectEditor()); closeEditor(); renderGrid(); }
 function addEditorRow() { const c = els.editorRows(); if (c) c.appendChild(editorRow({ color: '#007BFF' })); }
 function resetEditor() { resetPlatforms(); buildEditorRows(getPlatforms()); renderGrid(); }
@@ -327,6 +342,9 @@ function wireControls() {
     if (e.key === '/' && !typing && s) { e.preventDefault(); s.focus(); }
     else if (e.key === 'Escape' && s && document.activeElement === s) {
       s.value = ''; searchTerm = ''; renderGrid(); s.blur();
+    } else if (e.key === 'Escape') {
+      const ed = els.editor();
+      if (ed && !ed.hidden) closeEditor();
     }
   });
 
@@ -352,11 +370,13 @@ async function main() {
     window.__superstreaming.config = config; // hook de verificación (no sobrescribir)
     applySettings(config.settings);
 
-    // Jump list: ?open=<id> abre esa plataforma directamente (acceso directo del icono).
+    // Jump list y barra lateral: ?open=<id> abre esa plataforma directamente.
+    // replace() borra esta página-puente del historial: Atrás desde la
+    // plataforma vuelve a donde estabas, no a una redirección en bucle.
     const openId = new URLSearchParams(window.location.search).get('open');
     if (openId) {
       const p = getPlatforms().find((x) => x.id === openId);
-      if (p) { openPlatform(p); return; }
+      if (p) { bumpUsage(p.id); window.location.replace(p.web_url); return; }
     }
 
     renderGrid();

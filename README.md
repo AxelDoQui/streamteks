@@ -51,7 +51,10 @@ HBO Max.
 Al abrir una plataforma desde `SuperStreaming.cmd`, aparece una barra vertical
 junto al borde derecho de la página con: **⬅ volver al menú** y, debajo, tus
 **favoritos** (cada uno con su icono) para saltar de una plataforma a otra sin
-pasar por el menú. La plataforma actual se marca con un borde naranja.
+pasar por el menú. La plataforma actual se marca con un borde naranja. Los
+saltos cuentan para el orden «Más usados». La barra se atenúa sola al poco
+tiempo para no molestar sobre el vídeo (vuelve al pasar el ratón) y se puede
+**plegar** con su último botón (el estado se recuerda).
 
 La dibuja una mini-extensión (`extension/`) que el lanzador carga
 automáticamente en el perfil dedicado — no hay que instalar nada. Solo enseña
