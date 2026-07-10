@@ -31,10 +31,10 @@
     },
     {
       "id": "hbo",
-      "name": "Max",
+      "name": "HBO Max",
       "color": "#002BE7",
       "icon": "icons/platforms/hbo.png",
-      "web_url": "https://www.max.com"
+      "web_url": "https://www.hbomax.com"
     },
     {
       "id": "youtube",

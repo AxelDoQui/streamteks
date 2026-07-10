@@ -1,10 +1,10 @@
-# SuperStreaming
+# SuperStreaming (nombre visible: StreamTeks)
 
 PWA estática y minimalista: un panel personal con accesos directos a plataformas
-de streaming. Al pulsar un botón intenta abrir la app nativa y, si no está
-instalada, abre la versión web **en otra ventana** — la parrilla del menú nunca
-se pierde. El botón **⌂ Inicio** (arriba a la izquierda) te devuelve siempre al
-menú.
+de streaming. Al pulsar un botón se abre la web de la plataforma **en la misma
+ventana**; el botón Atrás del navegador te devuelve al menú. Incluye buscador
+(tecla `/`), favoritos, orden por más usados y un editor integrado (**✎ Editar**)
+para añadir o cambiar plataformas sin tocar archivos.
 
 ## Abrir como app de escritorio (Windows)
 
@@ -42,8 +42,9 @@ Inicio, ventana propia y que **se abra sin arrancar nada a mano**:
    usar `SuperStreaming.cmd` si editas `config.json` y quieres refrescar (ver
    *Actualizar la app*).
 
-Al ser una PWA instalada, cuando pulsas una plataforma esta se abre en su propia
-ventana/navegador y el menú de SuperStreaming **no se secuestra**.
+Al ser una PWA instalada tiene icono propio, entrada en el menú Inicio y
+accesos directos (clic derecho en el icono) a Netflix, Prime Video, Disney+ y
+HBO Max.
 
 ## Uso (servidor manual)
 
@@ -57,7 +58,14 @@ Luego abre http://localhost:8000
 
 ## Configurar plataformas
 
-Edita `config.json` (ver `platforms[]`). Sin build: guarda y recarga.
+Lo más cómodo: botón **✎ Editar** dentro de la app (los cambios se guardan en
+`localStorage`; **↺ Restablecer** vuelve a los valores de fábrica). También
+puedes editar `config.json` (ver `platforms[]`) para cambiar los valores de
+fábrica. Sin build: guarda y recarga.
+
+Los iconos de las plataformas viven en `icons/platforms/*.png`; cada entrada de
+`config.json` los referencia con su campo `icon`. Si una plataforma no tiene
+icono (o el archivo falta), se muestra un monograma con su color.
 
 ## Despliegue
 
@@ -66,9 +74,11 @@ Copia todos los archivos a cualquier servidor web que sirva por HTTPS
 
 ## Actualizar la app (caché)
 
-El Service Worker sirve desde caché (actualmente `superstreaming-v2`). Tras
-cambiar archivos, sube la versión del nombre de caché en `sw.js` (p. ej.
-`superstreaming-v3`) para forzar la actualización en los clientes instalados.
+El Service Worker usa *stale-while-revalidate*: responde al instante desde la
+caché y descarga la versión nueva en segundo plano, así los cambios se aplican
+en la **siguiente** carga con conexión. Para forzar una actualización inmediata
+en clientes instalados, sube la versión del nombre de caché en `sw.js` (la
+constante `CACHE`, p. ej. `superstreaming-v9` → `superstreaming-v10`).
 
 ## Requisito HTTPS
 

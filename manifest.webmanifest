@@ -13,9 +13,9 @@
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ],
   "shortcuts": [
-    { "name": "Netflix", "short_name": "Netflix", "url": "./?open=netflix", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
-    { "name": "Prime Video", "short_name": "Prime", "url": "./?open=prime", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
-    { "name": "Disney+", "short_name": "Disney+", "url": "./?open=disney", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
-    { "name": "Max", "short_name": "Max", "url": "./?open=hbo", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+    { "name": "Netflix", "short_name": "Netflix", "url": "./?open=netflix", "icons": [{ "src": "icons/platforms/netflix.png", "sizes": "64x64", "type": "image/png" }] },
+    { "name": "Prime Video", "short_name": "Prime", "url": "./?open=prime", "icons": [{ "src": "icons/platforms/prime.png", "sizes": "128x128", "type": "image/png" }] },
+    { "name": "Disney+", "short_name": "Disney+", "url": "./?open=disney", "icons": [{ "src": "icons/platforms/disney.png", "sizes": "128x128", "type": "image/png" }] },
+    { "name": "HBO Max", "short_name": "HBO Max", "url": "./?open=hbo", "icons": [{ "src": "icons/platforms/hbo.png", "sizes": "128x128", "type": "image/png" }] }
   ]
 }

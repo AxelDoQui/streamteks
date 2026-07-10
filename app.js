@@ -48,9 +48,18 @@ function applySettings(settings) {
 
 /* ============ Plataformas efectivas (config.json + tus ediciones) ============ */
 // Si has editado la lista, esa manda; si no, las de fabrica de config.json.
+// Las listas guardadas por versiones viejas del editor perdian el icono al
+// guardar; aqui se recupera desde config.json emparejando por id o por nombre.
 function getPlatforms() {
   const custom = store.get('platforms', null);
-  return Array.isArray(custom) ? custom : defaultPlatforms;
+  if (!Array.isArray(custom)) return defaultPlatforms;
+  return custom.map((p) => {
+    if (!p || p.icon) return p;
+    const seed = defaultPlatforms.find(
+      (d) => d.id === p.id || slug(d.name) === slug(p.name)
+    );
+    return seed && seed.icon ? Object.assign({}, p, { icon: seed.icon }) : p;
+  });
 }
 function savePlatforms(list) { store.set('platforms', list); }
 function resetPlatforms() { store.remove('platforms'); }
@@ -152,6 +161,7 @@ function renderGrid() {
     star.textContent = isFavorite(platform.id) ? '★' : '☆';
     star.title = 'Favorito';
     star.setAttribute('aria-label', 'Favorito: ' + platform.name);
+    star.setAttribute('aria-pressed', String(isFavorite(platform.id)));
     star.addEventListener('click', (e) => {
       e.stopPropagation();
       toggleFavorite(platform.id);
@@ -219,6 +229,10 @@ function editorRow(p) {
   p = p || {};
   const row = document.createElement('div');
   row.className = 'editor-row';
+  // Campos que el formulario no muestra pero no deben perderse al guardar.
+  if (p.id) row.dataset.id = p.id;
+  if (p.icon) row.dataset.icon = p.icon;
+  if (p.app_uri) row.dataset.appUri = p.app_uri;
   row.appendChild(editorInput('text', p.name || '', 'Nombre', 'name'));
   row.appendChild(editorInput('url', p.web_url || '', 'https://…', 'url'));
   row.appendChild(editorInput('color', p.color || '#007BFF', '', 'color'));
@@ -237,15 +251,27 @@ function buildEditorRows(list) {
   cont.textContent = '';
   list.forEach((p) => cont.appendChild(editorRow(p)));
 }
+// Acepta "netflix.com" (le pone https://) y rechaza esquemas no web (javascript:, file:…).
+function normalizeUrl(u) {
+  u = (u || '').trim();
+  if (!u) return '';
+  if (/^https?:\/\//i.test(u)) return u;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(u)) return '';
+  return 'https://' + u;
+}
 function collectEditor() {
   const cont = els.editorRows();
   const list = [];
   cont.querySelectorAll('.editor-row').forEach((row) => {
     const name = row.querySelector('[data-field="name"]').value.trim();
-    const url = row.querySelector('[data-field="url"]').value.trim();
+    const url = normalizeUrl(row.querySelector('[data-field="url"]').value);
     const color = row.querySelector('[data-field="color"]').value;
     if (!name || !url) return; // omite filas incompletas
-    list.push({ id: slug(name), name, web_url: url, color });
+    // El id original se conserva para no romper favoritos ni contador de uso.
+    const p = { id: row.dataset.id || slug(name), name, web_url: url, color };
+    if (row.dataset.icon) p.icon = row.dataset.icon;
+    if (row.dataset.appUri) p.app_uri = row.dataset.appUri;
+    list.push(p);
   });
   return list;
 }
