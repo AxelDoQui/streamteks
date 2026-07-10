@@ -109,7 +109,10 @@ if (-not $ServeOnly) {
   New-Item -ItemType Directory -Force -Path $profileDir | Out-Null
 
   if ($browser) {
-    $argLine = "--app=$baseUrl --user-data-dir=`"$profileDir`" --no-first-run --no-default-browser-check"
+    # La extension pinta la barra lateral (volver al menu + favoritos) dentro
+    # de las webs de las plataformas; se carga solo en este perfil dedicado.
+    $extDir = Join-Path $root 'extension'
+    $argLine = "--app=$baseUrl --user-data-dir=`"$profileDir`" --load-extension=`"$extDir`" --no-first-run --no-default-browser-check"
     $proc = Start-Process -FilePath $browser -ArgumentList $argLine -PassThru
   } else {
     Write-Host "  No se encontro Edge ni Chrome; abriendo en el navegador por defecto." -ForegroundColor Yellow

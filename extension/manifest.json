@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "StreamTeks Sidebar",
+  "version": "1.0",
+  "description": "Barra lateral en las plataformas: volver al menú y saltar entre favoritos.",
+  "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "matches": ["http://localhost/*", "http://127.0.0.1/*"],
+      "js": ["sync.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "exclude_matches": ["http://localhost/*", "http://127.0.0.1/*"],
+      "js": ["sidebar.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

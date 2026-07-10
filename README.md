@@ -46,6 +46,20 @@ Al ser una PWA instalada tiene icono propio, entrada en el menú Inicio y
 accesos directos (clic derecho en el icono) a Netflix, Prime Video, Disney+ y
 HBO Max.
 
+## Barra lateral en las plataformas
+
+Al abrir una plataforma desde `SuperStreaming.cmd`, aparece una barra vertical
+junto al borde derecho de la página con: **⬅ volver al menú** y, debajo, tus
+**favoritos** (cada uno con su icono) para saltar de una plataforma a otra sin
+pasar por el menú. La plataforma actual se marca con un borde naranja.
+
+La dibuja una mini-extensión (`extension/`) que el lanzador carga
+automáticamente en el perfil dedicado — no hay que instalar nada. Solo enseña
+lo que ya está marcado como favorito en el menú, y se actualiza sola al
+marcar/desmarcar. Si usas la PWA instalada (perfil normal de Edge) y también
+la quieres ahí: `edge://extensions` → activar «Modo de desarrollador» →
+«Cargar desempaquetada» → carpeta `extension/`.
+
 ## Uso (servidor manual)
 
 También es 100% estático y se puede servir con cualquier servidor:

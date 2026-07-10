@@ -35,6 +35,16 @@ pwsh -NoProfile -File superstreaming-launcher.ps1 -ServeOnly -Port 8899
   `#editor-add`, filas del editor `.editor-row [data-field="name"|"url"|"color"]`.
 - Estado simulado: escribir `localStorage['streamteks.platforms']` y `reload()`.
 
+## Barra lateral (extensión `extension/`)
+
+Para probarla, lanzar puppeteer con
+`args: ['--disable-extensions-except=<repo>\\extension', '--load-extension=<repo>\\extension']`
+(funciona en `headless: 'new'`). Flujo: abrir el menú, marcar favoritos,
+esperar >2 s (el `sync.js` sondea cada 2 s y escribe en `chrome.storage.local`),
+navegar a una página externa (p. ej. example.com) y buscar
+`#streamteks-sidebar-host` (shadow DOM: botones = volver + favoritos).
+En localhost no debe inyectarse.
+
 ## Flujos que vale la pena cubrir
 
 1. Carga limpia → 11 tarjetas con `img.platform-tile` cargado (`naturalWidth>0`).
